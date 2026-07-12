@@ -112,7 +112,7 @@ Please see the [Dockerfile](Dockerfile) for a complete list of tools.
 ## In Docker container
 
 ```bash
-docker run -it --rm --name nettools aeciopires/nettools:3.0.0 zsh
+docker run -it --rm --name nettools aeciopires/nettools:latest zsh
 ```
 
 ## In Kubernetes cluster
@@ -122,19 +122,19 @@ docker run -it --rm --name nettools aeciopires/nettools:3.0.0 zsh
 Access the Kubernetes cluster and run this command.
 
 ```bash
-kubectl run --rm -it nettools-$(< /dev/urandom tr -dc a-z-0-9 | head -c${1:-4}) --image=aeciopires/nettools:3.0.0 -n NAMESPACE -- /bin/zsh
+kubectl run --rm -it nettools-$(< /dev/urandom tr -dc a-z-0-9 | head -c${1:-4}) --image=aeciopires/nettools:latest -n NAMESPACE -- /bin/zsh
 
 # or
-kubectl run --rm -it nettools-$(< /dev/urandom tr -dc a-z-0-9 | head -c${1:-4}) --image=aeciopires/nettools:3.0.0 -n NAMESPACE -- /bin/bash
+kubectl run --rm -it nettools-$(< /dev/urandom tr -dc a-z-0-9 | head -c${1:-4}) --image=aeciopires/nettools:latest -n NAMESPACE -- /bin/bash
 
 # or
-kubectl run --rm -it nettools-$(< /dev/urandom tr -dc a-z-0-9 | head -c${1:-4}) --image=aeciopires/nettools:3.0.0 -n NAMESPACE -- /bin/sh
+kubectl run --rm -it nettools-$(< /dev/urandom tr -dc a-z-0-9 | head -c${1:-4}) --image=aeciopires/nettools:latest -n NAMESPACE -- /bin/sh
 ```
 
 Creating alias ``nettools`` with this command:
 
 ```bash
-echo "alias nettools='kubectl run --rm -it nettools-$(< /dev/urandom tr -dc a-z-0-9 | head -c${1:-4}) --image=aeciopires/nettools:3.0.0 -n NAMESPACE -- /bin/zsh'" >> $HOME/.bashrc
+echo "alias nettools='kubectl run --rm -it nettools-$(< /dev/urandom tr -dc a-z-0-9 | head -c${1:-4}) --image=aeciopires/nettools:latest -n NAMESPACE -- /bin/zsh'" >> $HOME/.bashrc
 source $HOME/.bashrc
 
 nettools
@@ -161,14 +161,24 @@ kubectl exec -i -t deploy/nettools -n NAMESPACE -- zsh
 
 - Change the ``Dockerfile``.
 
-- Change the value of the ``VERSION`` variable in ``nettools/Makefile`` file.
+- Change the value of the ``VERSION`` file in the root of repository.
 
-- Commands to build the image:
+- Add a new entry to the [CHANGELOG.md](CHANGELOG.md) file.
+
+- Commands to build and push the image manually to Docker Hub, using your local credentials:
 
 ```bash
 cd nettools
 
 make image
+```
+
+- To publish an official release, commit your changes, then tag and push the release. This triggers the `.github/workflows/docker-publish.yml` GitHub Actions workflow, which builds, scans and publishes the multi-arch image to Docker Hub:
+
+```bash
+cd nettools
+
+make release
 ```
 
 ## Creating container

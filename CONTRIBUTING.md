@@ -39,8 +39,8 @@ git checkout -b BRANCH_NAME
 git branch
 ```
 
-- Make your changes and tests to the new branch. See the section [Updating this image](README.md#updating-this-image).
-- Update the [Makefile](Makefile) file. See the section [Updating this image](README.md#updating-this-image).
+- Make your changes and tests to the new branch. See the section [Updating and publishing this image](README.md#updating-and-publishing-this-image).
+- Update the [VERSION](VERSION) file. See the section [Updating and publishing this image](README.md#updating-and-publishing-this-image).
 - Update the [CHANGELOG.md](CHANGELOG.md) file.
 - Commit the changes to the branch.
 - Push files to repository remote with command:

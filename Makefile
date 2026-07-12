@@ -4,8 +4,9 @@
 #---------------------------
 #---------------------------
 
-# Change the value according to new releases
-VERSION="3.0.0"
+# Version is read from the VERSION file (single source of truth).
+# To release a new version, update the VERSION file and run `make release`.
+VERSION="$(shell cat VERSION)"
 
 PATH_DOCKERFILE="./Dockerfile"
 
@@ -51,9 +52,25 @@ SUPPORTED_PLATFORMS="linux/amd64,linux/arm/v6,linux/arm/v7,linux/arm64"
 # https://stackoverflow.com/questions/5618615/check-if-a-program-exists-from-a-makefile
 
 requirements:
-REQUIRED_PACKAGES := docker
+REQUIRED_PACKAGES := docker git
 $(foreach package,$(REQUIRED_PACKAGES),\
 	$(if $(shell command -v $(package) 2> /dev/null),$(info Found `$(package)`),$(error Please install `$(package)`)))
+
+# Tags the commit with the version from the VERSION file and pushes the tag,
+# which triggers .github/workflows/docker-publish.yml to build, scan and
+# publish the multi-arch image to Docker Hub.
+release:
+	make requirements
+	if [ -n "$$(git status --porcelain)" ]; then \
+		echo "[ERROR] Working tree is not clean. Commit or stash your changes before releasing."; \
+		exit 1; \
+	fi
+	if git rev-parse "v${VERSION}" >/dev/null 2>&1; then \
+		echo "[ERROR] Tag v${VERSION} already exists. Bump the VERSION file first."; \
+		exit 1; \
+	fi
+	git tag -a "v${VERSION}" -m "Release v${VERSION}"
+	git push origin "v${VERSION}"
 
 image:
 	make requirements

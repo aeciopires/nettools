@@ -3,6 +3,7 @@
 <!-- TOC -->
 
 - [Changelog](#changelog)
+- [3.1.0](#310)
 - [3.0.0](#300)
 - [2.2.0](#220)
 - [2.1.0](#210)
@@ -10,6 +11,28 @@
 - [1.0.0](#100)
 
 <!-- TOC -->
+
+# 3.1.0
+
+Date: 12/07/2026
+
+> This image supports the linux/amd64, linux/arm/v6, linux/arm/v7, and linux/arm64 processor architectures
+
+- **alpine**: bump version from 3.22.2 to 3.24.1
+- Result of vulnerability scan with aquasec/trivy:
+
+```
+Trivy Report Summary
+
+┌───────────────────────────────────────────┬────────┬─────────────────┬─────────┐
+│                  Target                   │  Type  │ Vulnerabilities │ Secrets │
+├───────────────────────────────────────────┼────────┼─────────────────┼─────────┤
+│ aeciopires/nettools:3.1.0 (alpine 3.24.1) │ alpine │        0        │    -    │
+└───────────────────────────────────────────┴────────┴─────────────────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+```
 
 # 3.0.0
 

@@ -1,4 +1,4 @@
-FROM alpine:3.22.2
+FROM alpine:3.24.1
 
 # Setting metadata
 LABEL maintainer="Aecio Pires" \
