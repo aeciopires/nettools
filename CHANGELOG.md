@@ -3,6 +3,7 @@
 <!-- TOC -->
 
 - [Changelog](#changelog)
+- [3.2.0](#320)
 - [3.1.0](#310)
 - [3.0.0](#300)
 - [2.2.0](#220)
@@ -11,6 +12,32 @@
 - [1.0.0](#100)
 
 <!-- TOC -->
+
+# 3.2.0
+
+Date: 08/11/2026
+
+> This image supports the linux/amd64, linux/arm/v6, linux/arm/v7, and linux/arm64 processor architectures
+
+- **alpine**: bump version from 3.24.1 to 3.24.4
+- **Dockerfile**: run ``apk upgrade`` on the stable repositories before enabling edge (fixes CVE-2026-4738 in zlib) and upgrade ``musl``/``musl-utils`` from edge (fixes CVE-2026-107891), keeping ``alpine-base`` on the stable release
+- **GitHub Actions**: bump ``actions/checkout`` to v7.0.1, ``sigstore/cosign-installer`` to v4.1.3 (cosign v3.1.4), ``docker/setup-qemu-action`` to v4.4.0, ``docker/setup-buildx-action`` to v4.4.1, ``docker/login-action`` to v4.8.0, ``docker/metadata-action`` to v6.2.0 and ``docker/build-push-action`` to v7.4.0
+- **Makefile**: added ``kind-create``, ``kind-load``, ``deploy``, ``undeploy`` and ``kind-delete`` targets to validate the image in a local kind cluster (1 control-plane + 2 workers, Kubernetes v1.37) defined in ``kind-config.yaml``
+- **README.md**: added the missing ``mlocate`` package to the tool list and documented the kind workflow
+- Result of vulnerability scan with aquasec/trivy:
+
+```
+Trivy Report Summary
+
+┌───────────────────────────────────────────┬────────┬─────────────────┬─────────┐
+│                  Target                   │  Type  │ Vulnerabilities │ Secrets │
+├───────────────────────────────────────────┼────────┼─────────────────┼─────────┤
+│ aeciopires/nettools:3.2.0 (alpine 3.24.4) │ alpine │        0        │    -    │
+└───────────────────────────────────────────┴────────┴─────────────────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+```
 
 # 3.1.0
 

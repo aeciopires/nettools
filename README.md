@@ -12,6 +12,7 @@
 - [Contributing](#contributing)
   - [Updating and publishing this image](#updating-and-publishing-this-image)
   - [Creating container](#creating-container)
+  - [Testing in a local kind cluster](#testing-in-a-local-kind-cluster)
 - [Maintainers](#maintainers)
 - [License](#license)
 
@@ -79,6 +80,7 @@ Consult the documentation about how use theese tools.
 - keepalived
 - lshw
 - lz4
+- mlocate
 - mtr
 - nano
 - net-tools
@@ -189,6 +191,29 @@ Commands to run a container:
 cd nettools
 
 make container
+```
+
+## Testing in a local kind cluster
+
+The [kind-config.yaml](kind-config.yaml) file defines a local cluster with 3 nodes (1 control-plane + 2 workers) running Kubernetes v1.37. Requires [kind and kubectl](REQUIREMENTS.md#kind-and-kubectl).
+
+```bash
+cd nettools
+
+# Create the cluster (context: kind-nettools)
+make kind-create
+
+# Optional: test a version not yet published on Docker Hub
+docker build -t aeciopires/nettools:$(cat VERSION) .
+make kind-load
+
+# Deploy and test the nettools.yaml manifest (default namespace, override with NAMESPACE=...)
+make deploy
+kubectl --context kind-nettools exec -it deploy/nettools -- zsh
+
+# Remove the deployment and the cluster
+make undeploy
+make kind-delete
 ```
 
 # Maintainers

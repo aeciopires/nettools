@@ -1,4 +1,4 @@
-FROM alpine:3.24.1
+FROM alpine:3.24.4
 
 # Setting metadata
 LABEL maintainer="Aecio Pires" \
@@ -25,10 +25,15 @@ WORKDIR /root
 
 # Installing packages
 RUN <<EOF 
+# Upgrading base packages from the stable repositories to get security fixes (e.g. musl, zlib).
+# This must run before enabling the edge repositories, otherwise alpine-base is upgraded to edge.
+apk upgrade --no-cache
 echo "http://dl-cdn.alpinelinux.org/alpine/edge/main" >> /etc/apk/repositories
 echo "http://dl-cdn.alpinelinux.org/alpine/edge/testing" >> /etc/apk/repositories
 echo "http://dl-cdn.alpinelinux.org/alpine/edge/community" >> /etc/apk/repositories
 apk update
+# Security fixes available only in edge (keeps alpine-base on the stable release)
+apk upgrade --no-cache musl musl-utils
 apk add --no-cache --update \
     apache2-utils \
     bash \

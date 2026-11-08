@@ -5,6 +5,7 @@
   - [Ubuntu](#ubuntu)
 - [Docker](#docker)
 - [Trivy](#trivy)
+- [Kind and kubectl](#kind-and-kubectl)
 
 <!-- TOC -->
 
@@ -57,3 +58,11 @@ docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v /tmp/caches:/roo
 References:
 - https://aquasecurity.github.io/trivy/v0.47/getting-started/installation/#use-container-image
 - https://aquasecurity.github.io/trivy/
+
+# Kind and kubectl
+
+Optional. Used by the ``make kind-create``, ``make kind-load``, ``make deploy``, ``make undeploy`` and ``make kind-delete`` targets to validate the image in a local Kubernetes cluster (1 control-plane + 2 workers, Kubernetes v1.37, see [kind-config.yaml](kind-config.yaml)). Requires kind >= v0.33.0.
+
+References:
+- https://kind.sigs.k8s.io/docs/user/quick-start/#installation
+- https://kubernetes.io/docs/tasks/tools/#kubectl

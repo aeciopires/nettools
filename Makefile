@@ -18,6 +18,14 @@ SHELL=/usr/bin/bash
 # Change the value as needed
 APP_NAME="nettools"
 
+# Kind cluster (local validation). The cluster name is defined in the config file.
+KIND_CONFIG="./kind-config.yaml"
+KIND_CLUSTER_NAME="nettools"
+KUBE_CONTEXT="kind-nettools"
+PATH_MANIFEST="./nettools.yaml"
+# Override with: make deploy NAMESPACE=my-namespace
+NAMESPACE ?= default
+
 # Platforms supported. Reference: https://docs.docker.com/build/building/multi-platform/
 SUPPORTED_PLATFORMS="linux/amd64,linux/arm/v6,linux/arm/v7,linux/arm64"
 
@@ -98,6 +106,42 @@ container:
 logs:
 	make requirements
 	docker logs -f "${APP_NAME}"
+
+# Creates a local kind cluster (1 control-plane + 2 workers, Kubernetes v1.37)
+# defined in kind-config.yaml.
+kind-create:
+	make requirements
+	command -v kind >/dev/null || { echo "[ERROR] Please install kind"; exit 1; }
+	if kind get clusters 2>/dev/null | grep -qx "${KIND_CLUSTER_NAME}"; then
+		echo "[INFO] Kind cluster ${KIND_CLUSTER_NAME} already exists"
+	else
+		kind create cluster --config "${KIND_CONFIG}" --wait 180s
+	fi
+	kubectl --context "${KUBE_CONTEXT}" get nodes -o wide
+
+# Deletes the local kind cluster.
+kind-delete:
+	command -v kind >/dev/null || { echo "[ERROR] Please install kind"; exit 1; }
+	kind delete cluster --name "${KIND_CLUSTER_NAME}"
+
+# Loads a locally built image (the one referenced in nettools.yaml) into the
+# kind cluster, useful to test a version not yet published on Docker Hub.
+# Build it before with: docker build -t aeciopires/nettools:<VERSION> .
+kind-load:
+	command -v kind >/dev/null || { echo "[ERROR] Please install kind"; exit 1; }
+	kind load docker-image "$$(awk '/image:/ {print $$NF; exit}' ${PATH_MANIFEST})" --name "${KIND_CLUSTER_NAME}"
+
+# Applies the nettools.yaml Deployment in the kind cluster.
+deploy:
+	command -v kubectl >/dev/null || { echo "[ERROR] Please install kubectl"; exit 1; }
+	kubectl --context "${KUBE_CONTEXT}" apply -f "${PATH_MANIFEST}" -n "${NAMESPACE}"
+	kubectl --context "${KUBE_CONTEXT}" rollout status deploy/nettools -n "${NAMESPACE}" --timeout=180s
+	kubectl --context "${KUBE_CONTEXT}" get pods -l app=nettools -n "${NAMESPACE}" -o wide
+
+# Removes the nettools.yaml Deployment from the kind cluster.
+undeploy:
+	command -v kubectl >/dev/null || { echo "[ERROR] Please install kubectl"; exit 1; }
+	kubectl --context "${KUBE_CONTEXT}" delete -f "${PATH_MANIFEST}" -n "${NAMESPACE}" --ignore-not-found
 
 .ONESHELL:
 down:
