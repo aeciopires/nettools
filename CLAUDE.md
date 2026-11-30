@@ -22,7 +22,7 @@ This repo builds and publishes `aeciopires/nettools`, a small multi-arch Alpine-
 
 ## Commands
 
-All commands are run from the repo root via `make`. `make requirements` (checks `docker` is installed) runs automatically as a dependency of the other targets.
+All commands are run from the repo root via `make`. `make help` (the default goal, so plain `make` too) lists every target and overridable variable, read from the `## Description` comments of the Makefile: when adding a target, put `## Description` on its line (`##@ Name` starts a section); for an overridable variable, put `## Description` on the line above `VAR ?= value` (a comment on the same line adds spaces to the value). `make requirements` (checks `docker` and `git` are installed) runs automatically from the other targets.
 
 - `make image` — builds and pushes the multi-arch image using `docker buildx` for both `${VERSION}` and `latest` tags, then runs a local Trivy scan against the freshly built `${VERSION}` tag. Prompts interactively for Docker Hub username/password and logs in. Use this for manual/local builds.
 - `make release` — the official release path: verifies the working tree is clean and `v${VERSION}` doesn't already exist, then creates and pushes the git tag `v${VERSION}` (read from the `VERSION` file). Pushing that tag is what triggers `.github/workflows/docker-publish.yml` to build, scan, and publish the multi-arch image to Docker Hub.

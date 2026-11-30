@@ -167,6 +167,8 @@ kubectl exec -i -t deploy/nettools -n NAMESPACE -- zsh
 
 - Add a new entry to the [CHANGELOG.md](CHANGELOG.md) file.
 
+- List the available targets and variables of the Makefile with ``make help`` (or just ``make``).
+
 - Commands to build and push the image manually to Docker Hub, using your local credentials:
 
 ```bash
