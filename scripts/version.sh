@@ -68,7 +68,7 @@ ref_versions() {
   while IFS='|' read -r file prefix; do
     [ -n "${file}" ] || continue
     grep -noE "${prefix}${SEMVER}" "${REPO_ROOT}/${file}" \
-      | sed -E "s#^([0-9]+):.*(${SEMVER}).*#${file}:\1:\2#" || true
+      | sed -E "s#^([0-9]+):(.*[^0-9.])?(${SEMVER})([^0-9.].*)?\$#${file}:\1:\3#" || true
   done <<< "${REFS}"
 }
 
