@@ -115,6 +115,19 @@ jobs:
           echo "TAG_MAJOR=$(echo ${GITHUB_REF#refs/tags/} | cut -d'v' -f2 | cut -d'.' -f1)" >> $GITHUB_OUTPUT
           echo "TAG_LATEST=latest" >> $GITHUB_OUTPUT
 
+      # The pushed tag (vX.Y.Z) must match the VERSION file, and the files that
+      # show the version must be in sync with it (scripts/version.sh check).
+      - name: Check the version
+        env:
+          TAG_VERSION: ${{ steps.tag.outputs.TAG_VERSION }}
+        run: |
+          version="$(scripts/version.sh get)"
+          if [ "${TAG_VERSION}" != "${version}" ]; then
+            echo "::error::tag v${TAG_VERSION} does not match the VERSION file (${version})"
+            exit 1
+          fi
+          scripts/version.sh check
+
       # Build and push Docker image with Buildx (don't push on PR)
       # https://github.com/docker/build-push-action
       - name: Build and push Docker image

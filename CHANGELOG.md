@@ -22,6 +22,7 @@ Date: 10/12/2026
 > This image supports the linux/amd64, linux/arm/v6, linux/arm/v7, and linux/arm64 processor architectures
 
 - **Base image**: ``alpine`` 3.24.4 -> 3.25.0
+- **Release process**: the new ``scripts/version.sh`` validates the ``VERSION`` file (a missing or invalid file stops ``make``) and adds ``make version``, ``make set-version NEW_VERSION=X.Y.Z`` and ``make check-version``. ``make release`` and the publish workflow fail if ``nettools.yaml``, ``README.md`` or this changelog disagree with ``VERSION``, and the workflow also fails if the pushed tag differs from ``VERSION``
 - **Packages**: rebuilt with the latest packages of the edge repositories (``actions/checkout``, the ``docker/*`` actions, ``sigstore/cosign-installer`` and the kind node image ``kindest/node:v1.37.0`` were already on the latest versions)
 - Result of vulnerability scan with aquasec/trivy (0.77.0, local ``linux/amd64`` build):
 
