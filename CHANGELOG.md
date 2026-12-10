@@ -3,6 +3,7 @@
 <!-- TOC -->
 
 - [Changelog](#changelog)
+- [3.3.0](#330)
 - [3.2.1](#321)
 - [3.2.0](#320)
 - [3.1.0](#310)
@@ -13,6 +14,29 @@
 - [1.0.0](#100)
 
 <!-- TOC -->
+
+# 3.3.0
+
+Date: 10/12/2026
+
+> This image supports the linux/amd64, linux/arm/v6, linux/arm/v7, and linux/arm64 processor architectures
+
+- **Base image**: ``alpine`` 3.24.4 -> 3.25.0
+- **Packages**: rebuilt with the latest packages of the edge repositories (``actions/checkout``, the ``docker/*`` actions, ``sigstore/cosign-installer`` and the kind node image ``kindest/node:v1.37.0`` were already on the latest versions)
+- Result of vulnerability scan with aquasec/trivy (0.77.0, local ``linux/amd64`` build):
+
+```
+Trivy Report Summary
+
+┌───────────────────────────────────────────┬────────┬─────────────────┐
+│                  Target                   │  Type  │ Vulnerabilities │
+├───────────────────────────────────────────┼────────┼─────────────────┤
+│ aeciopires/nettools:3.3.0 (alpine 3.25.0) │ alpine │        0        │
+└───────────────────────────────────────────┴────────┴─────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+```
 
 # 3.2.1
 
