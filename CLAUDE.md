@@ -12,7 +12,8 @@ This repo builds and publishes `aeciopires/nettools`, a small multi-arch Alpine-
 - `files/zshrc` — the container's `.zshrc`, defines oh-my-zsh plugins (git, kubectl, kubectx, k9s, helm, docker, etc.) and shows the MOTD on shell start.
 - `files/99-motd.sh` — generates `/etc/motd` with an ASCII banner and live container/node info (hostname, kernel, CPU, memory, disk, network addresses).
 - `VERSION` — plain-text file holding the current image version (e.g. `3.1.0`); this is the single source of truth for the image tag.
-- `Makefile` — all build/release automation (see Commands below). Reads `VERSION` from the `VERSION` file via `VERSION="$(shell cat VERSION)"`.
+- `Makefile` — all build/release automation (see Commands below). Reads `VERSION` from the `VERSION` file via `scripts/version.sh get` (make stops if the file is missing or not `X.Y.Z`).
+- `scripts/version.sh` — `get`, `set X.Y.Z` (writes `VERSION` and the image tag in `nettools.yaml`/`README.md`) and `check` (fails if those files or the `CHANGELOG.md` section disagree with `VERSION`). Bash 3.2/BSD sed compatible. Used by `make version`, `make set-version NEW_VERSION=X.Y.Z`, `make check-version` (run by `make release`) and by the publish workflow, which also fails if the pushed tag differs from `VERSION`.
 - `nettools.yaml` — example Kubernetes Deployment manifest for running the image in-cluster (sleep-forever pod, `NET_RAW` capability added for tools like ping/tcpdump).
 - `kind-config.yaml` — local kind cluster definition (name `nettools`, context `kind-nettools`; 1 control-plane + 2 workers pinned to a `kindest/node:v1.37.x@sha256:...` image). Bump the node image when moving to a newer Kubernetes/kind release.
 - `README.md` — usage instructions (`docker run`, `kubectl run`, manifest apply) and the authoritative tool list; keep in sync with `Dockerfile`'s `apk add` list when tools change.
@@ -40,9 +41,9 @@ Packages are unpinned and come from edge, so they float to the latest on each bu
 ## Release process
 
 1. Add/remove packages in the `Dockerfile`'s `apk add` list, and mirror the change in the tool list in `README.md`.
-2. Bump the version string in the `VERSION` file.
+2. Run `make set-version NEW_VERSION=X.Y.Z` (writes the `VERSION` file and the image tag references in `README.md` and `nettools.yaml`).
 3. Add a new entry at the top of `CHANGELOG.md` (date + what changed + Trivy scan summary once available), keeping its TOC list updated.
-4. Update the image tag references in `README.md` and `nettools.yaml` to match the new version.
+4. Run `make check-version` (`make release` also runs it).
 5. Commit the changes, then run `make release` (or manually `git tag vMAJOR.MINOR.PATCH && git push origin vMAJOR.MINOR.PATCH`) — pushing that tag is what triggers `.github/workflows/docker-publish.yml` to build, push, and tag the multi-arch image on Docker Hub.
 
 The `release-chart` skill does not apply here (that's for a different, Helm-chart repo); there is no dedicated release skill for this repo — follow the manual steps above.

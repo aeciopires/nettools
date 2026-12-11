@@ -4,9 +4,14 @@
 #---------------------------
 #---------------------------
 
-# Version is read from the VERSION file (single source of truth).
-# To release a new version, update the VERSION file and run `make release`.
-VERSION="$(shell cat VERSION)"
+# Version is read from the VERSION file (single source of truth) and validated by
+# scripts/version.sh: a missing or invalid file stops make.
+# To release a new version, run `make set-version NEW_VERSION=X.Y.Z`, update the
+# CHANGELOG.md, commit and run `make release`.
+VERSION := $(shell scripts/version.sh get)
+ifeq ($(strip $(VERSION)),)
+$(error Invalid or missing VERSION file. See scripts/version.sh)
+endif
 
 PATH_DOCKERFILE="./Dockerfile"
 
@@ -46,7 +51,7 @@ REQUIRED_PACKAGES := docker git
 # Every recipe runs in a single shell (multi-line if/read blocks).
 .ONESHELL:
 
-.PHONY: help requirements release image container logs down kind-create kind-delete kind-load deploy undeploy
+.PHONY: help requirements version set-version check-version release image container logs down kind-create kind-delete kind-load deploy undeploy
 
 #----------------------------------------------------------------------------------------------------------
 
@@ -96,9 +101,24 @@ requirements: ## Check that the required packages (docker, git) are installed
 # Tags the commit with the version from the VERSION file and pushes the tag,
 # which triggers .github/workflows/docker-publish.yml to build, scan and
 # publish the multi-arch image to Docker Hub.
+##@ Version (single source of truth: the VERSION file)
+
+version: ## Print the image version (VERSION file)
+	@echo "${VERSION}"
+
+## New image version for set-version (X.Y.Z, without the "v" prefix)
+NEW_VERSION ?=
+
+set-version: ## Write NEW_VERSION in VERSION and in the image tag of nettools.yaml and README.md
+	@test -n "${NEW_VERSION}" || { echo "[ERROR] Usage: make set-version NEW_VERSION=X.Y.Z"; exit 1; }
+	scripts/version.sh set "${NEW_VERSION}"
+
+check-version: ## Check that nettools.yaml, README.md and CHANGELOG.md match the VERSION file
+	@scripts/version.sh check
+
 ##@ Release
 
-release: ## Create and push the git tag vVERSION (from the VERSION file), which triggers the publish workflow
+release: check-version ## Create and push the git tag vVERSION (from the VERSION file), which triggers the publish workflow
 	make requirements
 	if [ -n "$$(git status --porcelain)" ]; then \
 		echo "[ERROR] Working tree is not clean. Commit or stash your changes before releasing."; \
